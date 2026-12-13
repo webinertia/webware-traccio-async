@@ -73,3 +73,14 @@ set by the host, for example:
     PDO::ATTR_POOL_MAX     => 10,
 ],
 ```
+
+## Mutation testing
+
+`enable_infection` is false in `webware-ci.json`. The org workflow drives coverage with
+pcov, which is not patched for the TrueAsync runtime, so a pcov mutation run measures
+something other than this package's behaviour. The shipped xdebug in the TrueAsync
+tooling image is the supported instrument, so the gate runs there:
+
+```bash
+XDEBUG_MODE=coverage php vendor/bin/infection --min-msi=95 --min-covered-msi=95
+```
