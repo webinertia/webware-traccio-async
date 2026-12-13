@@ -1,3 +1,4 @@
+:; exec mago "$@"; exit $?
 @echo off
 REM Windows shim for Infection's Mago static analysis tool.
 REM

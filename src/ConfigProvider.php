@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * This file is part of the Webware Skeleton package.
+ * This file is part of the Webware Traccio Async package.
  *
  * Copyright (c) 2026 Joey Smith <jsmith@webinertia.net>
  * and contributors.
@@ -12,23 +12,50 @@ declare(strict_types=1);
  * file that was distributed with this source code.
  */
 
-namespace Webware\Skeleton;
+namespace Webware\TraccioAsync;
+
+use PhpDb\Adapter\Adapter;
+use Webware\ConfigManager\Attribute\LoadAfter;
+use Webware\Traccio\ConfigProvider as TraccioConfigProvider;
+use Webware\Traccio\Debug\BarRenderer;
+use Webware\Traccio\Debug\RequestCollector;
+use Webware\Traccio\Debug\TracyAssets;
+use Webware\Traccio\Http\Middleware\Container\TracyAssetsMiddlewareFactory;
+use Webware\Traccio\Http\Middleware\Container\TracyBarMiddlewareFactory;
+use Webware\Traccio\Http\Middleware\TracyAssetsMiddleware;
+use Webware\Traccio\Http\Middleware\TracyBarMiddleware;
+use Webware\Traccio\PhpDb\RequestProfilerDelegator;
 
 /**
- * Wiring entry point for the package.
+ * Wires the async bar alongside traccio's own provider.
  *
- * Declared under `extra.laminas.config-provider` in composer.json, so a consumer's
- * config aggregator merges this without any further registration.
+ * This package's implementations live in traccio's namespaces, because they replace
+ * traccio's services. The provider itself keeps this package's own root namespace, as
+ * every component's does, and a consumer that registers both aliases the imports.
  *
- * @internal
+ * @api
  */
-final class ConfigProvider
+#[LoadAfter(TraccioConfigProvider::class)]
+final readonly class ConfigProvider
 {
     /** @return array<string, mixed> */
     public function getDependencies(): array
     {
         return [
-            'factories' => [],
+            'invokables' => [
+                BarRenderer::class      => BarRenderer::class,
+                RequestCollector::class => RequestCollector::class,
+                TracyAssets::class      => TracyAssets::class,
+            ],
+            'factories'  => [
+                TracyAssetsMiddleware::class => TracyAssetsMiddlewareFactory::class,
+                TracyBarMiddleware::class    => TracyBarMiddlewareFactory::class,
+            ],
+            'delegators' => [
+                Adapter::class => [
+                    RequestProfilerDelegator::class,
+                ],
+            ],
         ];
     }
 

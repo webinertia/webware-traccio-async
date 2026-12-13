@@ -2,24 +2,15 @@
 
 declare(strict_types=1);
 
-/**
- * This file is part of the Webware Skeleton package.
- *
- * Copyright (c) 2026 Joey Smith <jsmith@webinertia.net>
- * and contributors.
- *
- * For the full copyright and license information, please view the LICENSE
- * file that was distributed with this source code.
- */
-
-namespace WebwareTestIntegration\Skeleton;
+namespace WebwareTestIntegration\TraccioAsync;
 
 use JsonException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
-use Webware\Skeleton\ConfigProvider;
+use Webware\TraccioAsync\ConfigProvider;
 
+use function class_exists;
 use function file_get_contents;
 use function json_decode;
 
@@ -28,8 +19,10 @@ use const JSON_THROW_ON_ERROR;
 /**
  * Guards the wiring contract between composer.json and this package's namespace.
  *
- * Renaming the namespace but missing `extra.laminas.config-provider` breaks every
- * consumer silently, so the two are asserted to agree.
+ * Every component names its provider `ConfigProvider`, so this one does too. Two
+ * providers share that short name in a consumer, which the call site resolves by
+ * aliasing the imports. A rename that misses `extra.laminas.config-provider` points a
+ * consumer's installer at a class that does not exist, and nothing else would notice.
  */
 #[CoversClass(ConfigProvider::class)]
 final class ConfigProviderWiringTest extends TestCase
@@ -38,7 +31,7 @@ final class ConfigProviderWiringTest extends TestCase
      * @throws JsonException
      */
     #[Test]
-    public function composerDeclaresThisPackageAsItsConfigProvider(): void
+    public function composerDeclaresTheProviderThisPackageShips(): void
     {
         $json = (string) file_get_contents(__DIR__ . '/../../composer.json');
 
@@ -49,5 +42,6 @@ final class ConfigProviderWiringTest extends TestCase
             ConfigProvider::class,
             $composer['extra']['laminas']['config-provider'],
         );
+        static::assertTrue(class_exists(ConfigProvider::class));
     }
 }
