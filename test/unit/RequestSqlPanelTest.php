@@ -7,6 +7,7 @@ namespace WebwareTest\TraccioAsync;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use ReflectionProperty;
 use Webware\Traccio\Debug\Collector;
 use Webware\Traccio\Debug\RequestSqlPanel;
 
@@ -37,6 +38,26 @@ final class RequestSqlPanelTest extends TestCase
         static::assertStringContainsString('SQL 1', $panel->getTab());
         static::assertTrue(str_contains($panel->getPanel(), 'SELECT 1'));
         static::assertStringContainsString('Total', $panel->getPanel());
+    }
+
+    #[Test]
+    public function malformedProfilesDoNotBreakThePanel(): void
+    {
+        $collector = new Collector();
+        $profiler  = $collector->getProfiler();
+
+        $profiles = new ReflectionProperty($profiler, 'profiles');
+        $profiles->setValue($profiler, [
+            'not-a-profile',
+            ['sql' => null, 'elapse' => 'not-a-duration'],
+            ['sql' => 'SELECT 2', 'elapse' => 0.5],
+        ]);
+
+        $panel = new RequestSqlPanel($collector);
+
+        static::assertStringContainsString('SQL 3', $panel->getTab());
+        static::assertTrue(str_contains($panel->getPanel(), 'SELECT 2'));
+        static::assertTrue(str_contains($panel->getPanel(), 'Total'));
     }
 
     #[Test]
