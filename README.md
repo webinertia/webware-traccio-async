@@ -63,6 +63,7 @@ into responses whose content type is `text/html`.
 | `Debug\ConfigPanel` | config | nothing |
 | `Debug\RoutesPanel` | routes | `Mezzio\Router\RouteCollectorInterface` |
 | `Debug\RequestPanel` | request | nothing |
+| `Debug\RuntimePanel` | Async | `ext-true_async`, omitted on a host without it |
 
 ## How it works
 
@@ -76,6 +77,11 @@ into responses whose content type is `text/html`.
   used it would arrive empty however correct its data was.
 - `/_traccio/assets.js` serves the bundle Tracy would serve from `?_tracy_bar=js`, and the
   bar arrives as `Tracy.Debug.init(...)`, the loader pair Tracy itself emits.
+- `RuntimePanel` reads the extension's own telemetry (`Async\runtime_stats()`,
+  `Async\cpu_usage()`, `Async\get_coroutines()`, `Async\available_parallelism()`) after the
+  handler has run, so the numbers describe the worker at the end of the request: live
+  coroutines and their states, the scheduler queues, the fiber pool and process CPU. This
+  is what a long-lived worker cannot get from Tracy's own process-wide panel.
 
 ## Database
 

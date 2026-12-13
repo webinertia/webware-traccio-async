@@ -21,6 +21,8 @@ use Webware\TraccioAsync\Debug\ConfigPanel;
 use Webware\TraccioAsync\Debug\RequestCollector;
 use Webware\TraccioAsync\Debug\RequestPanel;
 use Webware\TraccioAsync\Debug\RoutesPanel;
+use Webware\TraccioAsync\Debug\RuntimePanel;
+use Webware\TraccioAsync\Debug\RuntimeStatsInterface;
 use Webware\TraccioAsync\Debug\SqlPanel;
 use Webware\TraccioAsync\Http\Middleware\TracyBarMiddleware;
 
@@ -46,12 +48,15 @@ final class TracyBarMiddlewareTest extends TestCase
         };
     }
 
-    private static function middleware(bool $debug): TracyBarMiddleware
-    {
+    private static function middleware(
+        bool $debug,
+        ?RuntimeStatsInterface $runtime = null,
+    ): TracyBarMiddleware {
         return new TracyBarMiddleware(
             collector: new RequestCollector(),
             renderer : new BarRenderer('test-request'),
             debug    : $debug,
+            runtime  : $runtime ?? self::runtime(),
         );
     }
 
@@ -67,6 +72,48 @@ final class TracyBarMiddlewareTest extends TestCase
             callback: static fn(IBarPanel $panel): string => $panel::class,
             array   : $collector->getPanels(),
         );
+    }
+
+    private static function runtime(?array $snapshot = null): RuntimeStatsInterface
+    {
+        $runtime = self::createStub(RuntimeStatsInterface::class);
+        $runtime->method('snapshot')->willReturn($snapshot);
+
+        return $runtime;
+    }
+
+    /** @return array<string, mixed> */
+    private static function telemetry(): array
+    {
+        return [
+            'process'    => ['pid' => 1, 'memory_bytes' => 1024, 'peak_memory_bytes' => 2048],
+            'cpu'        => [
+                'count'           => 1,
+                'parallelism'     => 1,
+                'process_percent' => 1.0,
+                'system_percent'  => 2.0,
+                'interval_sec'    => 0.0,
+                'load'            => [],
+            ],
+            'coroutines' => [
+                'total'      => 1,
+                'active'     => 1,
+                'running'    => 1,
+                'suspended'  => 0,
+                'queued'     => 0,
+                'completed'  => 0,
+                'microtasks' => 0,
+                'resumed'    => 0,
+            ],
+            'fibers'     => [
+                'pool'          => 0,
+                'capacity'      => 1,
+                'min'           => 1,
+                'stack_bytes'   => 1024,
+                'virtual_bytes' => 0,
+            ],
+            'live'       => [],
+        ];
     }
 
     #[Test]
@@ -100,6 +147,7 @@ final class TracyBarMiddlewareTest extends TestCase
             collector: $collector,
             renderer : new BarRenderer('test-request'),
             debug    : true,
+            runtime  : self::runtime(),
         );
 
         $middleware->process(new ServerRequest(), self::handler(self::page()));
@@ -127,6 +175,7 @@ final class TracyBarMiddlewareTest extends TestCase
             collector: $collector,
             renderer : new BarRenderer('test-request'),
             debug    : true,
+            runtime  : self::runtime(),
         );
 
         $middleware->process(new ServerRequest(), self::handler(self::page()));
@@ -181,11 +230,14 @@ final class TracyBarMiddlewareTest extends TestCase
         $collector  = new RequestCollector();
         $pending    = $collector->current();
         $middleware = new TracyBarMiddleware(
-            collector  : $collector,
-            renderer   : new BarRenderer('test-request'),
-            debug      : true,
-            configPanel: new ConfigPanel([]),
-            routesPanel: new RoutesPanel($this->createStub(RouteCollectorInterface::class)),
+            collector: $collector,
+            renderer : new BarRenderer('test-request'),
+            debug    : true,
+            panels   : [
+                new ConfigPanel([]),
+                new RoutesPanel($this->createStub(RouteCollectorInterface::class)),
+            ],
+            runtime  : self::runtime(),
         );
 
         $middleware->process(new ServerRequest(), self::handler(self::page()));
@@ -199,5 +251,51 @@ final class TracyBarMiddlewareTest extends TestCase
             ],
             self::panelTypes($pending),
         );
+    }
+
+    #[Test]
+    public function theRuntimePanelIsAddedWhenTheHostReportsTelemetry(): void
+    {
+        $collector  = new RequestCollector();
+        $pending    = $collector->current();
+        $middleware = new TracyBarMiddleware(
+            collector: $collector,
+            renderer : new BarRenderer('test-request'),
+            debug    : true,
+            runtime  : self::runtime(self::telemetry()),
+        );
+
+        $body = (string) $middleware
+            ->process(new ServerRequest(), self::handler(self::page()))
+            ->getBody();
+
+        static::assertSame(
+            [SqlPanel::class, RequestPanel::class, RuntimePanel::class],
+            self::panelTypes($pending),
+        );
+        static::assertStringContainsString('Async Runtime', $body);
+    }
+
+    #[Test]
+    public function theRuntimePanelIsOmittedWhenTheHostCannotReportTelemetry(): void
+    {
+        $collector  = new RequestCollector();
+        $pending    = $collector->current();
+        $middleware = new TracyBarMiddleware(
+            collector: $collector,
+            renderer : new BarRenderer('test-request'),
+            debug    : true,
+            runtime  : self::runtime(),
+        );
+
+        $body = (string) $middleware
+            ->process(new ServerRequest(), self::handler(self::page()))
+            ->getBody();
+
+        static::assertSame(
+            [SqlPanel::class, RequestPanel::class],
+            self::panelTypes($pending),
+        );
+        static::assertStringNotContainsString('Async Runtime', $body);
     }
 }
