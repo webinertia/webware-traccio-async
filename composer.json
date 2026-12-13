@@ -18,7 +18,7 @@
         "psr/http-message": "^1.1 || ^2.0",
         "psr/http-server-handler": "^1.0",
         "psr/http-server-middleware": "^1.0",
-        "tracy/tracy": "^2.11.0",
+        "tracy/tracy": "^2.12",
         "webware/traccio": "^1.1.6",
         "webware/webware-configmanager-provider-ordering": "^1.0.1"
     },
