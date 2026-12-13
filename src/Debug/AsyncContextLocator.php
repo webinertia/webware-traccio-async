@@ -34,6 +34,7 @@ final class AsyncContextLocator
         }
 
         try {
+            /** @var mixed $collector */
             $collector = $context->hasLocal(
                 key: self::KEY,
             )
