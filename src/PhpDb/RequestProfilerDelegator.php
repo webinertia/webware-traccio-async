@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Webware\Traccio\PhpDb;
+namespace Webware\TraccioAsync\PhpDb;
 
 use PhpDb\Adapter\Adapter;
 use PhpDb\Adapter\AdapterInterface;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
-use Webware\Traccio\Debug\RequestCollector;
+use Webware\TraccioAsync\Debug\RequestCollector;
 
 /**
  * Installs the request-routing profiler on the adapter.

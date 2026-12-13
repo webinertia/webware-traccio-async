@@ -8,10 +8,10 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Tracy\IBarPanel;
-use Webware\Traccio\Debug\BarRenderer;
-use Webware\Traccio\Debug\Collector;
-use Webware\Traccio\Debug\RequestCollector;
-use Webware\Traccio\PhpDb\RequestProfiler;
+use Webware\TraccioAsync\Debug\BarRenderer;
+use Webware\TraccioAsync\Debug\Collector;
+use Webware\TraccioAsync\Debug\RequestCollector;
+use Webware\TraccioAsync\PhpDb\RequestProfiler;
 
 use function str_contains;
 use function substr_count;

@@ -9,15 +9,14 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversMethod;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
-use Webware\Traccio\Debug\BarRenderer;
-use Webware\Traccio\Debug\RequestCollector;
-use Webware\Traccio\Debug\TracyAssets;
-use Webware\Traccio\Http\Middleware\Container\TracyAssetsMiddlewareFactory;
-use Webware\Traccio\Http\Middleware\Container\TracyBarMiddlewareFactory;
-use Webware\Traccio\Http\Middleware\TracyAssetsMiddleware;
-use Webware\Traccio\Http\Middleware\TracyBarMiddleware;
-use Webware\Traccio\PhpDb\RequestProfilerDelegator;
 use Webware\TraccioAsync\ConfigProvider;
+use Webware\TraccioAsync\Debug\RequestCollector;
+use Webware\TraccioAsync\Debug\TracyAssets;
+use Webware\TraccioAsync\Http\Middleware\Container\TracyAssetsMiddlewareFactory;
+use Webware\TraccioAsync\Http\Middleware\Container\TracyBarMiddlewareFactory;
+use Webware\TraccioAsync\Http\Middleware\TracyAssetsMiddleware;
+use Webware\TraccioAsync\Http\Middleware\TracyBarMiddleware;
+use Webware\TraccioAsync\PhpDb\RequestProfilerDelegator;
 
 #[CoversClass(ConfigProvider::class)]
 #[CoversMethod(ConfigProvider::class, '__invoke')]
@@ -25,11 +24,10 @@ use Webware\TraccioAsync\ConfigProvider;
 final class ConfigProviderTest extends TestCase
 {
     #[Test]
-    public function wiresTheAsyncBarOverTraccio(): void
+    public function wiresTheBarThisPackageRenders(): void
     {
         $dependencies = [
             'invokables' => [
-                BarRenderer::class      => BarRenderer::class,
                 RequestCollector::class => RequestCollector::class,
                 TracyAssets::class      => TracyAssets::class,
             ],

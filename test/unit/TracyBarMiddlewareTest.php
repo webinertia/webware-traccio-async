@@ -7,16 +7,24 @@ namespace WebwareTest\TraccioAsync;
 use Laminas\Diactoros\Response\HtmlResponse;
 use Laminas\Diactoros\Response\JsonResponse;
 use Laminas\Diactoros\ServerRequest;
+use Mezzio\Router\RouteCollectorInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
-use Webware\Traccio\Debug\BarRenderer;
-use Webware\Traccio\Debug\RequestCollector;
-use Webware\Traccio\Http\Middleware\TracyBarMiddleware;
+use Tracy\IBarPanel;
+use Webware\TraccioAsync\Debug\BarRenderer;
+use Webware\TraccioAsync\Debug\Collector;
+use Webware\TraccioAsync\Debug\ConfigPanel;
+use Webware\TraccioAsync\Debug\RequestCollector;
+use Webware\TraccioAsync\Debug\RequestPanel;
+use Webware\TraccioAsync\Debug\RoutesPanel;
+use Webware\TraccioAsync\Debug\SqlPanel;
+use Webware\TraccioAsync\Http\Middleware\TracyBarMiddleware;
 
+use function array_map;
 use function str_contains;
 use function strpos;
 use function strpos as position;
@@ -47,6 +55,20 @@ final class TracyBarMiddlewareTest extends TestCase
         );
     }
 
+    private static function page(): HtmlResponse
+    {
+        return new HtmlResponse('<html><body>page</body></html>');
+    }
+
+    /** @return list<class-string<IBarPanel>> */
+    private static function panelTypes(Collector $collector): array
+    {
+        return array_map(
+            callback: static fn(IBarPanel $panel): string => $panel::class,
+            array   : $collector->getPanels(),
+        );
+    }
+
     #[Test]
     public function aResponseThatIsNotHtmlIsLeftAlone(): void
     {
@@ -67,6 +89,52 @@ final class TracyBarMiddlewareTest extends TestCase
 
         static::assertSame('<html><body>plain</body></html>', (string) $result->getBody());
         static::assertFalse(str_contains((string) $result->getBody(), 'Tracy.Debug.init'));
+    }
+
+    #[Test]
+    public function eachRequestGetsItsOwnRequestPanel(): void
+    {
+        $collector  = new RequestCollector();
+        $pending    = $collector->current();
+        $middleware = new TracyBarMiddleware(
+            collector: $collector,
+            renderer : new BarRenderer('test-request'),
+            debug    : true,
+        );
+
+        $middleware->process(new ServerRequest(), self::handler(self::page()));
+        $middleware->process(new ServerRequest(), self::handler(self::page()));
+
+        $panels = $pending->getPanels();
+        $first  = $panels[1] ?? null;
+        $second = $panels[3] ?? null;
+
+        static::assertInstanceOf(RequestPanel::class, $first);
+        static::assertInstanceOf(RequestPanel::class, $second);
+        static::assertNotSame(
+            $first,
+            $second,
+            'A later request must not overwrite an earlier request\'s panel.',
+        );
+    }
+
+    #[Test]
+    public function panelsWhoseDependenciesAreAbsentAreOmitted(): void
+    {
+        $collector  = new RequestCollector();
+        $pending    = $collector->current();
+        $middleware = new TracyBarMiddleware(
+            collector: $collector,
+            renderer : new BarRenderer('test-request'),
+            debug    : true,
+        );
+
+        $middleware->process(new ServerRequest(), self::handler(self::page()));
+
+        static::assertSame(
+            [SqlPanel::class, RequestPanel::class],
+            self::panelTypes($pending),
+        );
     }
 
     #[Test]
@@ -104,6 +172,32 @@ final class TracyBarMiddlewareTest extends TestCase
                 needle  : 'Tracy.Debug.init',
             ),
             'The bar must appear before the closing body tag.',
+        );
+    }
+
+    #[Test]
+    public function theRequestCollectsThePanelsTraccioShows(): void
+    {
+        $collector  = new RequestCollector();
+        $pending    = $collector->current();
+        $middleware = new TracyBarMiddleware(
+            collector  : $collector,
+            renderer   : new BarRenderer('test-request'),
+            debug      : true,
+            configPanel: new ConfigPanel([]),
+            routesPanel: new RoutesPanel($this->createStub(RouteCollectorInterface::class)),
+        );
+
+        $middleware->process(new ServerRequest(), self::handler(self::page()));
+
+        static::assertSame(
+            [
+                SqlPanel::class,
+                ConfigPanel::class,
+                RoutesPanel::class,
+                RequestPanel::class,
+            ],
+            self::panelTypes($pending),
         );
     }
 }

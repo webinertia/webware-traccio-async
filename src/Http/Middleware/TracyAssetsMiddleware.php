@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Webware\Traccio\Http\Middleware;
+namespace Webware\TraccioAsync\Http\Middleware;
 
 use Laminas\Diactoros\Exception\InvalidArgumentException;
 use Laminas\Diactoros\Response;
@@ -14,7 +14,7 @@ use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use ReflectionException;
 use RuntimeException;
-use Webware\Traccio\Debug\TracyAssets;
+use Webware\TraccioAsync\Debug\TracyAssets;
 
 use function str_ends_with;
 

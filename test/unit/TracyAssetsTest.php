@@ -12,8 +12,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
-use Webware\Traccio\Debug\TracyAssets;
-use Webware\Traccio\Http\Middleware\TracyAssetsMiddleware;
+use Webware\TraccioAsync\Debug\TracyAssets;
+use Webware\TraccioAsync\Http\Middleware\TracyAssetsMiddleware;
 
 use function str_contains;
 use function strlen;

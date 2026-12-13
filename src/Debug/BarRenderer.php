@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Webware\Traccio\Debug;
+namespace Webware\TraccioAsync\Debug;
 
 use ReflectionClass;
 use ReflectionException;

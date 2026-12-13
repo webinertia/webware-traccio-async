@@ -1,0 +1,182 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Webware\TraccioAsync\Debug;
+
+use Tracy\Helpers;
+
+use function count;
+use function date;
+use function is_numeric;
+use function ltrim;
+use function sprintf;
+
+// $data is the formatted array produced by ProfilerDataFormatter::format()
+$summary = $data['summary'];
+$groups  = $data['groups'];
+?>
+<style class="tracy-debug">
+/* Override Tracy's light-theme defaults for the whole panel */
+
+#tracy-debug .tracy-QueryPanel-summary {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 1em;
+}
+
+#tracy-debug .tracy-QueryPanel-summary th {
+    padding: 4px 8px;
+    text-align: left;
+    font-weight: normal;
+    font-size: .85em;
+}
+
+#tracy-debug .tracy-QueryPanel-summary td {
+    padding: 4px 8px;
+    font-weight: bold;
+}
+
+#tracy-debug .tracy-QueryPanel-group {
+    margin-bottom: .6em;
+    border: 1px solid #444;
+}
+
+#tracy-debug .tracy-QueryPanel-group-header {
+    padding: 5px 8px;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+
+#tracy-debug .tracy-QueryPanel-badge {
+    background: #7a86b8;
+    color: #fff;
+    border-radius: 3px;
+    padding: 0 5px;
+    font-size: .8em;
+    flex-shrink: 0;
+}
+
+#tracy-debug .tracy-QueryPanel-sql {
+    font-family: monospace;
+    font-size: .9em;
+    flex-grow: 1;
+    word-break: break-all;
+}
+
+#tracy-debug .tracy-QueryPanel-group-time {
+    display: flex;
+    justify-content: flex-start;
+    gap: 16px;
+    padding: 3px 8px;
+    font-size: .9em;
+    font-weight: bold;
+    border-top: 1px solid #555;
+    opacity: .85;
+}
+
+#tracy-debug .tracy-QueryPanel-executions {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .9em;
+}
+
+#tracy-debug .tracy-QueryPanel-executions th {
+    padding: 2px 8px;
+    font-weight: normal;
+    text-align: left;
+}
+
+#tracy-debug .tracy-QueryPanel-executions td {
+    padding: 3px 8px;
+    border-top: 1px solid #333;
+    vertical-align: top;
+}
+
+#tracy-debug .tracy-QueryPanel-params td {
+    border: none;
+    padding: 0 4px;
+    font-family: monospace;
+    font-size: .9em;
+}
+</style>
+<h1>Query Profiles</h1>
+<div class="tracy-inner tracy-QueryPanel">
+    <div class="tracy-inner-container">
+        <table class="tracy-QueryPanel-summary">
+            <thead>
+                <tr>
+                    <th>Total queries</th>
+                    <th>Unique statements</th>
+                    <th>Total elapsed</th>
+                    <th>Slowest single</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><?= $summary['total_queries'] ?></td>
+                    <td><?= $summary['unique_statements'] ?></td>
+                    <td><?= sprintf('%.3f ms', $summary['total_elapsed'] * 1000) ?></td>
+                    <td><?= sprintf('%.3f ms', $summary['slowest_elapsed'] * 1000) ?></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <?php if ([] === $groups): ?>
+            <p><em>No queries recorded.</em></p>
+        <?php else: ?>
+            <?php foreach ($groups as $group): ?>
+                <div class="tracy-QueryPanel-group">
+                    <div class="tracy-QueryPanel-group-header">
+                        <span class="tracy-QueryPanel-badge"><?= $group['count'] ?>&times;</span>
+                        <span class="tracy-QueryPanel-sql"><?= Helpers::escapeHtml($group['sql']) ?></span>
+                    </div>
+                    <?php if ($group['count'] > 1): ?>
+                    <div class="tracy-QueryPanel-group-time">
+                        <span>total: <?= sprintf('%.3f ms', $group['total_elapsed'] * 1000) ?></span>
+                        <span>avg: <?= sprintf('%.3f ms', $group['avg_elapsed'] * 1000) ?></span>
+                        <span>slowest: <?= sprintf('%.3f ms', $group['slowest'] * 1000) ?></span>
+                    </div>
+                    <?php endif; ?>
+                    <table class="tracy-QueryPanel-executions">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Start</th>
+                                <th>Elapsed</th>
+                                <th>Parameters</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($group['executions'] as $exec): ?>
+                                <tr>
+                                    <td><?= $exec['index'] + 1 ?></td>
+                                    <td><?= date('H:i:s', (int) $exec['start']) . sprintf('.%03d', (int) (($exec['start'] - (int) $exec['start']) * 1000)) ?></td>
+                                    <td><?= sprintf('%.3f ms', $exec['elapsed'] * 1000) ?></td>
+                                    <td>
+                                        <?php if (null !== $exec['parameters'] && count($exec['parameters']) > 0): ?>
+                                            <table class="tracy-QueryPanel-params">
+                                                <tbody>
+                                                    <?php foreach ($exec['parameters']->getNamedArray() as $k => $v): ?>
+                                                        <?php $token = is_numeric($k) ? '?' . ((int) $k + 1) : ':' . ltrim((string) $k, ':') ?>
+                                                        <tr>
+                                                            <td><?= Helpers::escapeHtml($token) ?></td>
+                                                            <td><?= Helpers::escapeHtml((string) $v) ?></td>
+                                                        </tr>
+                                                    <?php endforeach; ?>
+                                                </tbody>
+                                            </table>
+                                        <?php else: ?>
+                                            <em>none</em>
+                                        <?php endif; ?>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php endforeach; ?>
+        <?php endif; ?>
+    </div>
+</div>
