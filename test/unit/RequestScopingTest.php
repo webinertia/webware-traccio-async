@@ -56,7 +56,31 @@ final class RequestScopingTest extends TestCase
         $profiler->profilerStart('SELECT 1');
         $profiler->profilerFinish();
 
-        static::assertCount(1, $pushed->getProfiler()->getProfiles());
+        static::assertCount(1, $pushed->getProfiles());
+    }
+
+    #[Test]
+    public function eachCoroutineGetsItsOwnProfilerAndThePanelReadsAllOfThem(): void
+    {
+        $collector = new Collector();
+        $first     = $collector->profilerFor(
+            coroutineId: 1,
+        );
+        $second = $collector->profilerFor(
+            coroutineId: 2,
+        );
+
+        static::assertSame($first, $collector->profilerFor(
+            coroutineId: 1,
+        ));
+        static::assertNotSame($first, $second);
+
+        $first->profilerStart('SELECT 1');
+        $first->profilerFinish();
+        $second->profilerStart('SELECT 2');
+        $second->profilerFinish();
+
+        static::assertCount(2, $collector->getProfiles());
     }
 
     #[Test]

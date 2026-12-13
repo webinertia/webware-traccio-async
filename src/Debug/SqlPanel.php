@@ -50,7 +50,7 @@ final readonly class SqlPanel implements IBarPanel
     private function format(): array
     {
         return new ProfilerDataFormatter()->format(
-            profiles: $this->collector->getProfiler()->getProfiles(),
+            profiles: $this->collector->getProfiles(),
         );
     }
 }
