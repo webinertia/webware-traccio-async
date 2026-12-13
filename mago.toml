@@ -1,5 +1,6 @@
+#:schema https://mago.carthage.software/latest/schema.json
 extends = "vendor/webware/webware-tools/mago.toml"
-php-version = "8.4.1"
+php-version = "8.6.0"
 
 [linter]
 baseline = "lint-baseline.toml"
