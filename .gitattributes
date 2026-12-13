@@ -27,3 +27,7 @@
 *.svg binary
 *.dia binary
 *.xcf binary
+
+# Keep CRLF in the Windows batch shim: cmd.exe needs it, and the dual-mode first
+# line relies on it as well.
+bin/*.bat text eol=crlf
