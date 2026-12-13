@@ -15,6 +15,8 @@ use Webware\Traccio\Http\Middleware\Container\TracyBarMiddlewareFactory;
 use Webware\Traccio\Http\Middleware\TracyAssetsMiddleware;
 use Webware\Traccio\Http\Middleware\TracyBarMiddleware;
 
+use function var_export;
+
 #[CoversClass(TracyAssetsMiddlewareFactory::class)]
 #[CoversClass(TracyBarMiddlewareFactory::class)]
 final class MiddlewareFactoryTest extends TestCase
@@ -45,6 +47,9 @@ final class MiddlewareFactoryTest extends TestCase
         $middleware = new TracyBarMiddlewareFactory()($container);
 
         static::assertInstanceOf(TracyBarMiddleware::class, $middleware);
-        static::assertStringContainsString('debug', var_export($middleware, true));
+        static::assertStringContainsString('debug', var_export(
+            value : $middleware,
+            return: true,
+        ));
     }
 }
