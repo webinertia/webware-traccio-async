@@ -1,9 +1,10 @@
 coverage:
-  # AsyncContextLocator is the extension boundary: every line there needs
-  # ext-true_async, which a generic PHP image does not have, so it cannot be measured
-  # on the runner. Everything else stays measured.
+  # AsyncContextLocator and RuntimeStats are the extension boundaries: every line
+  # there needs ext-true_async, which a generic PHP image does not have, so they
+  # cannot be measured on the runner. Everything else stays measured.
   ignore:
     - "src/Debug/AsyncContextLocator.php"
+    - "src/Debug/RuntimeStats.php"
   status:
     project:
       default:

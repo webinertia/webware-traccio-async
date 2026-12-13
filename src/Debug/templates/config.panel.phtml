@@ -10,9 +10,59 @@ if (count($data) < 1) {
     return;
 }
 
+// $tracy is the summary produced by ConfigPanel::tracy().
 ?>
+<style class="tracy-debug">
+#tracy-debug .tracy-ConfigPanel-modes {
+    border-collapse: collapse;
+    margin-bottom: .6em;
+    font-size: .9em;
+}
+
+#tracy-debug .tracy-ConfigPanel-modes th {
+    padding: 3px 8px 3px 0;
+    text-align: left;
+    font-weight: normal;
+    opacity: .8;
+}
+
+#tracy-debug .tracy-ConfigPanel-modes td {
+    padding: 3px 8px;
+    font-weight: bold;
+}
+
+#tracy-debug .tracy-ConfigPanel-note {
+    max-width: 60em;
+    margin: 0 0 1em;
+    font-size: .9em;
+    opacity: .8;
+}
+</style>
 <div class="tracy-inner tracy-QueryPanel">
     <div class="tracy-inner-container">
+        <table class="tracy-ConfigPanel-modes">
+            <tbody>
+                <tr>
+                    <th>Tracy mode in the config</th>
+                    <td><?= $tracy['configured'] ?></td>
+                </tr>
+                <tr>
+                    <th>Tracy mode resolved</th>
+                    <td><?= $tracy['resolved'] ?></td>
+                </tr>
+                <tr>
+                    <th>Debugger::enable() called</th>
+                    <td><?= $tracy['enabled'] ?></td>
+                </tr>
+            </tbody>
+        </table>
+        <p class="tracy-ConfigPanel-note">
+            Tracy reads backwards here: <code>Development</code> is <code>false</code> and
+            <code>Production</code> is <code>true</code>, so <code>enable =&gt; false</code> is
+            development mode, not a disabled debugger. This bar renders without
+            <code>Debugger::enable()</code>, which would install handlers that write the bar to
+            the response stream Tracy normally owns.
+        </p>
         <?= Dump::html($data) ?>
     </div>
 </div>

@@ -1,0 +1,179 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Webware\TraccioAsync\Debug;
+
+use function number_format;
+use function sprintf;
+
+// $snapshot is the RuntimeShape produced by RuntimeStats::snapshot().
+$process    = $snapshot['process'];
+$cpu        = $snapshot['cpu'];
+$coroutines = $snapshot['coroutines'];
+$fibers     = $snapshot['fibers'];
+$live       = $snapshot['live'];
+
+$megabytes = static fn(int $bytes): string => number_format(
+    num     : $bytes / 1024 / 1024,
+    decimals: 1,
+) . ' MB';
+
+$load = [] === $cpu['load']
+    ? 'n/a'
+    : sprintf(
+        '%.2f / %.2f / %.2f',
+        $cpu['load'][0] ?? 0.0,
+        $cpu['load'][1] ?? 0.0,
+        $cpu['load'][2] ?? 0.0,
+    );
+?>
+<style class="tracy-debug">
+#tracy-debug .tracy-RuntimePanel table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 1em;
+    font-size: .9em;
+}
+
+#tracy-debug .tracy-RuntimePanel caption {
+    padding: 4px 8px;
+    text-align: left;
+    font-weight: bold;
+    border-bottom: 1px solid #555;
+}
+
+#tracy-debug .tracy-RuntimePanel th {
+    padding: 3px 8px;
+    text-align: left;
+    font-weight: normal;
+    opacity: .8;
+}
+
+#tracy-debug .tracy-RuntimePanel td {
+    padding: 3px 8px;
+    font-weight: bold;
+    border-top: 1px solid #333;
+}
+
+#tracy-debug .tracy-RuntimePanel-live td {
+    font-weight: normal;
+    font-family: monospace;
+    word-break: break-all;
+}
+
+#tracy-debug .tracy-RuntimePanel-state {
+    border-radius: 3px;
+    padding: 0 5px;
+    font-size: .85em;
+    font-weight: bold;
+    background: #7a86b8;
+    color: #fff;
+}
+</style>
+<h1>Async Runtime</h1>
+<div class="tracy-inner tracy-RuntimePanel">
+    <div class="tracy-inner-container">
+        <table>
+            <caption>Process</caption>
+            <tbody>
+                <tr>
+                    <th>PID</th>
+                    <td><?= $process['pid'] ?></td>
+                    <th>Memory</th>
+                    <td><?= $megabytes($process['memory_bytes']) ?></td>
+                    <th>Peak memory</th>
+                    <td><?= $megabytes($process['peak_memory_bytes']) ?></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <table>
+            <caption>CPU</caption>
+            <tbody>
+                <tr>
+                    <th>Process</th>
+                    <td><?= sprintf('%.1f%%', $cpu['process_percent']) ?></td>
+                    <th>System</th>
+                    <td><?= sprintf('%.1f%%', $cpu['system_percent']) ?></td>
+                    <th>Sampled over</th>
+                    <td><?= sprintf('%.2fs', $cpu['interval_sec']) ?></td>
+                </tr>
+                <tr>
+                    <th>CPUs</th>
+                    <td><?= $cpu['count'] ?></td>
+                    <th>Parallelism</th>
+                    <td><?= $cpu['parallelism'] ?></td>
+                    <th>Load 1 / 5 / 15</th>
+                    <td><?= $load ?></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <table>
+            <caption>Coroutines</caption>
+            <tbody>
+                <tr>
+                    <th>Total</th>
+                    <td><?= $coroutines['total'] ?></td>
+                    <th>Active</th>
+                    <td><?= $coroutines['active'] ?></td>
+                    <th>Running</th>
+                    <td><?= $coroutines['running'] ?></td>
+                </tr>
+                <tr>
+                    <th>Suspended</th>
+                    <td><?= $coroutines['suspended'] ?></td>
+                    <th>Queued</th>
+                    <td><?= $coroutines['queued'] ?></td>
+                    <th>Completed</th>
+                    <td><?= $coroutines['completed'] ?></td>
+                </tr>
+                <tr>
+                    <th>Microtasks</th>
+                    <td><?= $coroutines['microtasks'] ?></td>
+                    <th>Resumed queue</th>
+                    <td><?= $coroutines['resumed'] ?></td>
+                    <th>Fiber pool</th>
+                    <td><?= $fibers['pool'] . ' / ' . $fibers['capacity'] ?></td>
+                </tr>
+                <tr>
+                    <th>Fiber stack</th>
+                    <td><?= $megabytes($fibers['stack_bytes']) ?></td>
+                    <th>Fiber virtual</th>
+                    <td><?= $megabytes($fibers['virtual_bytes']) ?></td>
+                    <th>Pool min</th>
+                    <td><?= $fibers['min'] ?></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <table class="tracy-RuntimePanel-live">
+            <caption>Live coroutines</caption>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>State</th>
+                    <th>Spawned at</th>
+                    <th>Last suspended at</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php if ([] === $live): ?>
+                    <tr>
+                        <td colspan="4"><em>No coroutines.</em></td>
+                    </tr>
+                <?php else: ?>
+                    <?php foreach ($live as $coroutine): ?>
+                        <tr>
+                            <td><?= $coroutine['id'] ?></td>
+                            <td><span class="tracy-RuntimePanel-state"><?= $coroutine['state'] ?></span></td>
+                            <td><?= $coroutine['spawn'] ?></td>
+                            <td><?= $coroutine['suspend'] ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+            </tbody>
+        </table>
+    </div>
+</div>

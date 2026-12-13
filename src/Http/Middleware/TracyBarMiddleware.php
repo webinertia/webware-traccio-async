@@ -11,11 +11,13 @@ use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use ReflectionException;
 use RuntimeException;
+use Tracy\IBarPanel;
 use Webware\TraccioAsync\Debug\BarRenderer;
-use Webware\TraccioAsync\Debug\ConfigPanel;
 use Webware\TraccioAsync\Debug\RequestCollector;
 use Webware\TraccioAsync\Debug\RequestPanel;
-use Webware\TraccioAsync\Debug\RoutesPanel;
+use Webware\TraccioAsync\Debug\RuntimePanel;
+use Webware\TraccioAsync\Debug\RuntimeStats;
+use Webware\TraccioAsync\Debug\RuntimeStatsInterface;
 use Webware\TraccioAsync\Debug\SqlPanel;
 
 use function str_contains;
@@ -30,17 +32,22 @@ use function str_replace;
  * would have added are contributed here, to the request's own collector.
  *
  * @api
+ *
+ * @param list<IBarPanel> $panels Panels contributed by the host, added before the request panel.
  */
 final readonly class TracyBarMiddleware implements MiddlewareInterface
 {
     private const string HTML = 'text/html';
 
+    /**
+     * @param list<IBarPanel> $panels
+     */
     public function __construct(
         private RequestCollector $collector,
         private BarRenderer $renderer,
         private bool $debug,
-        private ?ConfigPanel $configPanel = null,
-        private ?RoutesPanel $routesPanel = null,
+        private array $panels = [],
+        private RuntimeStatsInterface $runtime = new RuntimeStats(),
     ) {}
 
     /**
@@ -63,15 +70,9 @@ final readonly class TracyBarMiddleware implements MiddlewareInterface
             ),
         );
 
-        if ($this->configPanel instanceof ConfigPanel) {
+        foreach ($this->panels as $panel) {
             $collector->addPanel(
-                panel: $this->configPanel,
-            );
-        }
-
-        if ($this->routesPanel instanceof RoutesPanel) {
-            $collector->addPanel(
-                panel: $this->routesPanel,
+                panel: $panel,
             );
         }
 
@@ -94,6 +95,18 @@ final readonly class TracyBarMiddleware implements MiddlewareInterface
         )) {
             return $response;
         }
+
+        // Taken here, after the handler ran, so the numbers describe the worker at the
+        // end of the request rather than before it started.
+        $snapshot = $this->runtime->snapshot();
+        if (null !== $snapshot) {
+            $collector->addPanel(
+                panel: new RuntimePanel(
+                    snapshot: $snapshot,
+                ),
+            );
+        }
+
         $bar = $this->renderer->render(
             panels: $collector->getPanels(),
         );

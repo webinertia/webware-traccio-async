@@ -10,6 +10,7 @@ use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use Tracy\Debugger;
 use Tracy\Helpers;
+use Tracy\IBarPanel;
 use Webware\TraccioAsync\Debug\BarRenderer;
 use Webware\TraccioAsync\Debug\ConfigPanel;
 use Webware\TraccioAsync\Debug\DebuggerSetup;
@@ -23,6 +24,22 @@ use function is_array;
 /** @api */
 final class TracyBarMiddlewareFactory
 {
+    /**
+     * @param array<array-key, mixed> $config
+     *
+     * @return list<IBarPanel>
+     */
+    private function panels(array $config, ?RouteCollectorInterface $routes): array
+    {
+        $panels = [new ConfigPanel($config)];
+
+        if ($routes instanceof RouteCollectorInterface) {
+            $panels[] = new RoutesPanel($routes);
+        }
+
+        return $panels;
+    }
+
     /**
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
@@ -46,11 +63,10 @@ final class TracyBarMiddlewareFactory
             : null;
 
         return new TracyBarMiddleware(
-            collector  : $container->get(RequestCollector::class),
-            renderer   : new BarRenderer(Helpers::createId()),
-            debug      : $debug,
-            configPanel: new ConfigPanel($config),
-            routesPanel: $routes instanceof RouteCollectorInterface ? new RoutesPanel($routes) : null,
+            collector: $container->get(RequestCollector::class),
+            renderer : new BarRenderer(Helpers::createId()),
+            debug    : $debug,
+            panels   : $this->panels($config, $routes),
         );
     }
 }
