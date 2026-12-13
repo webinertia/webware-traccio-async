@@ -1,0 +1,18 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Webware\TraccioAsync\Debug;
+
+use function count;
+
+if (count($data) < 1) {
+    return;
+}
+
+?>
+<div class="tracy-inner tracy-QueryPanel">
+    <div class="tracy-inner-container">
+        <?= Dump::html($data) ?>
+    </div>
+</div>

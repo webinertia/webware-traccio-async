@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Webware\Traccio\Http\Middleware\Container;
+namespace Webware\TraccioAsync\Http\Middleware\Container;
 
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
-use Webware\Traccio\Debug\TracyAssets;
-use Webware\Traccio\Http\Middleware\TracyAssetsMiddleware;
+use Webware\TraccioAsync\Debug\TracyAssets;
+use Webware\TraccioAsync\Http\Middleware\TracyAssetsMiddleware;
 
 /** @api */
 final class TracyAssetsMiddlewareFactory

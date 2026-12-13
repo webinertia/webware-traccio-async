@@ -10,9 +10,9 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
-use Webware\Traccio\Debug\RequestCollector;
-use Webware\Traccio\PhpDb\RequestProfiler;
-use Webware\Traccio\PhpDb\RequestProfilerDelegator;
+use Webware\TraccioAsync\Debug\RequestCollector;
+use Webware\TraccioAsync\PhpDb\RequestProfiler;
+use Webware\TraccioAsync\PhpDb\RequestProfilerDelegator;
 
 #[CoversClass(RequestProfilerDelegator::class)]
 #[CoversClass(RequestProfiler::class)]

@@ -1,0 +1,29 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Webware\TraccioAsync\Debug;
+
+use Mezzio\Router\Route;
+use Mezzio\Router\RouteCollectorInterface;
+
+use function array_reduce;
+use function ksort;
+
+if (! $data instanceof RouteCollectorInterface) {
+    return;
+}
+
+$routes = array_reduce(
+    $data->getRoutes(),
+    static fn(array $carry, Route $route): array => $carry + [$route->getName() => $route],
+    [],
+);
+ksort($routes);
+
+?>
+<div class="tracy-inner tracy-RoutesPanel">
+    <div class="tracy-inner-container">
+        <?= Dump::html($routes) ?>
+    </div>
+</div>

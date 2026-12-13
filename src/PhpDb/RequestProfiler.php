@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Webware\Traccio\PhpDb;
+namespace Webware\TraccioAsync\PhpDb;
 
 use Override;
 use PhpDb\Adapter\Exception\InvalidArgumentException;
 use PhpDb\Adapter\Exception\RuntimeException;
 use PhpDb\Adapter\Profiler\ProfilerInterface;
 use PhpDb\Adapter\StatementContainerInterface;
-use Webware\Traccio\Debug\RequestCollector;
+use Webware\TraccioAsync\Debug\RequestCollector;
 
 /**
  * Routes profile records to the request that is running.
