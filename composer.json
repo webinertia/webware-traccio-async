@@ -10,7 +10,7 @@
         "laminas": { "config-provider": "Webware\\TraccioAsync\\ConfigProvider" }
     },
     "require": {
-        "php": "~8.4.1 || ~8.5.0 || ~8.6.0",
+        "php": "^8.6",
         "ext-true_async": "*",
         "php-db/phpdb": "^0.6.0",
         "laminas/laminas-diactoros": "^3.10",
@@ -43,7 +43,7 @@
     "prefer-stable": true,
     "config": {
         "sort-packages": true,
-        "platform": { "php": "8.4.99" },
+        "platform": { "php": "8.6.0" },
         "allow-plugins": {
             "infection/extension-installer": true,
             "laminas/laminas-component-installer": true
