@@ -6,7 +6,6 @@ namespace Webware\Traccio\Debug;
 
 use ReflectionClass;
 use ReflectionException;
-use Tracy\Debugger;
 use Tracy\Helpers;
 
 use function dirname;
@@ -86,6 +85,8 @@ final class TracyAssets
     /** @throws ReflectionException */
     private function root(): string
     {
-        return dirname((string) new ReflectionClass(Debugger::class)->getFileName());
+        $source = new ReflectionClass(Helpers::class)->getFileName();
+
+        return false === $source ? '' : dirname($source);
     }
 }
